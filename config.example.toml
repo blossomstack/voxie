@@ -1,0 +1,98 @@
+# Voxie configuration file
+# Copy to ~/.config/voxie/config.toml (or run `voxie init-config`)
+
+[general]
+# Maximum number of conversation turns to retain in short-term memory
+max_history_turns = 12
+# Maximum tool-call iterations per user turn
+max_tool_steps = 8
+# Optional desktop notifications via `notify-send` if installed
+notifications = true
+# Extra instructions appended to the system prompt
+system_prompt_extra = ""
+
+# -----------------------------------------------------------------------------
+# LLM Provider: "gemini" | "vertex" | "openai"
+# -----------------------------------------------------------------------------
+[llm]
+provider = "gemini"
+
+[llm.gemini]
+# Reads from this environment variable if `api_key` is not set directly
+api_key_env = "GEMINI_API_KEY"
+model = "gemini-2.5-flash"
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+
+[llm.vertex]
+# Vertex AI Gemini endpoint (uses bearer token from `access_token_env` or `gcloud auth print-access-token`)
+project_id = ""
+location = "us-central1"
+model = "gemini-2.5-flash"
+access_token_env = "VERTEX_ACCESS_TOKEN"
+
+[llm.openai]
+# Works with OpenAI, OpenRouter, Groq, local vLLM/Ollama OpenAI-compat, etc.
+api_key_env = "OPENAI_API_KEY"
+base_url = "https://api.openai.com/v1"
+model = "gpt-4o-mini"
+
+# -----------------------------------------------------------------------------
+# STT Provider: "gemini" | "vertex" | "openai"
+# (Local TinyASR / FunASR / sherpa-onnx adapters plug into the same SttProvider trait)
+# -----------------------------------------------------------------------------
+[stt]
+provider = "gemini"
+# Optional hint for multilingual speech (e.g., "Chinese and English")
+language_hint = "Chinese and English"
+
+[stt.openai]
+api_key_env = "OPENAI_API_KEY"
+base_url = "https://api.openai.com/v1"
+model = "whisper-1"
+
+# -----------------------------------------------------------------------------
+# Audio Recording (PipeWire / PulseAudio via `parec`)
+# -----------------------------------------------------------------------------
+[audio]
+sample_rate = 16000
+# Leave empty to use default PipeWire/PulseAudio microphone
+source = ""
+
+# -----------------------------------------------------------------------------
+# Built-in Plugins
+# -----------------------------------------------------------------------------
+[plugins.niri]
+enabled = true
+
+[plugins.system]
+enabled = true
+
+[plugins.audio]
+enabled = true
+
+[plugins.theme]
+enabled = true
+# Optional shell command called when switching theme; receives theme name as $1
+# Example: hook_command = "~/.config/voxie/theme-hook.sh"
+hook_command = ""
+
+[plugins.apps]
+enabled = true
+
+# -----------------------------------------------------------------------------
+# Custom Script Plugins (extend Voxie without recompiling!)
+# -----------------------------------------------------------------------------
+# [[plugins.custom_contexts]]
+# name = "battery"
+# command = "cat /sys/class/power_supply/BAT0/capacity"
+#
+# [[plugins.custom_tools]]
+# name = "set_brightness"
+# description = "Set screen brightness percentage (0-100)"
+# command = "brightnessctl set {percent}%"
+# [plugins.custom_tools.parameters]
+# type = "object"
+# required = ["percent"]
+# [plugins.custom_tools.parameters.properties.percent]
+# type = "integer"
+# description = "Brightness percentage between 1 and 100"
